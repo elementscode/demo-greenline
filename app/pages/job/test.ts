@@ -1,4 +1,4 @@
-import { test, assert, equal, session, sql } from "@elements/app";
+import { test, assert, equal, session, db } from "@elements/app";
 import { markComplete, sendInvoice } from "./services";
 import { authorizeJob } from "#app/shared/services/jobs";
 import { comments } from "#app/shared/services/comments";
@@ -8,7 +8,7 @@ import { NotifyCommentJob } from "#app/jobs/notify-comment";
 import { fixture, makeJob, loginAs, thrown } from "#app/shared/testing/fixtures";
 
 function status(jobId: string): string {
-  return sql<{ status: string }>(`select status from jobs where id = ${jobId}`).firstOrThrow().status;
+  return db.query<{ status: string }>`select status from jobs where id = ${jobId}`.firstOrThrow().status;
 }
 
 test("job access", async () => {
@@ -41,21 +41,21 @@ test("job lifecycle", async () => {
     markComplete(job);
     equal(status(job), "completed");
 
-    let queued = sql<{ n: number }>(`
+    let queued = db.query<{ n: number }>`
       select count(*)::int as n from elements.jobs where fields->>'jobId' = ${job}
-    `).firstOrThrow();
+    `.firstOrThrow();
     equal(queued.n, 1);
 
     new InvoiceCustomerJob({ jobId: job }).run();
 
-    let billed = sql<{ status: string; amountCents: number }>(`select status, amountCents from jobs where id = ${job}`).firstOrThrow();
+    let billed = db.query<{ status: string; amountCents: number }>`select status, amountCents from jobs where id = ${job}`.firstOrThrow();
     equal(billed.status, "invoiced");
     equal(billed.amountCents, 12000);
 
     equal(recordPayment(`cs_test_1_${job}`, job, 12000), true);
     equal(recordPayment(`cs_test_2_${job}`, job, 12000), false);
 
-    let paid = sql<{ status: string; stripeSessionId: string }>(`select status, stripeSessionId from jobs where id = ${job}`).firstOrThrow();
+    let paid = db.query<{ status: string; stripeSessionId: string }>`select status, stripeSessionId from jobs where id = ${job}`.firstOrThrow();
     equal(paid.status, "paid");
     equal(paid.stripeSessionId, `cs_test_1_${job}`);
   });
@@ -104,9 +104,9 @@ test("job comments", async () => {
     loginAs(f.alice);
     comments.view({ jobId: job }).insert({ body: "  gate code 1234  ", authorName: "Someone Else", authorRole: "company" });
 
-    let row = sql<{ body: string; authorName: string; authorRole: string }>(`
+    let row = db.query<{ body: string; authorName: string; authorRole: string }>`
       select body, authorName, authorRole from comments where jobId = ${job}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(row.body, "gate code 1234");
     equal(row.authorName, "Alice");

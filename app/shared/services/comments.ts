@@ -1,4 +1,4 @@
-import { LiveTable, ForbiddenError, ValidationError, session, sql } from "@elements/app";
+import { LiveTable, ForbiddenError, ValidationError, session, db } from "@elements/app";
 import { authorizeJob } from "#app/shared/services/jobs";
 import { NotifyCommentJob } from "#app/jobs/notify-comment";
 
@@ -28,11 +28,11 @@ export let comments: LiveTable<Comment> = new LiveTable<Comment>({
     }
 
     // Author fields come from the session, never from what the browser sent.
-    let row = sql<Comment>(`
+    let row = db.query<Comment>`
       insert into comments (id, jobId, authorId, authorName, authorRole, body)
            values (${item.id}, ${job.id}, ${session.getOrThrow("userId")}, ${session.getOrThrow("userName")}, ${session.getOrThrow("role")}, ${body})
         returning *
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     new NotifyCommentJob({ commentId: row.id }).schedule();
 

@@ -1,4 +1,4 @@
-import { test, assert, equal, session, sql } from "@elements/app";
+import { test, assert, equal, session, db } from "@elements/app";
 import { signup, signin } from "#app/shared/services/auth";
 import { fixture, thrown } from "#app/shared/testing/fixtures";
 
@@ -10,7 +10,7 @@ test("signup", async () => {
     equal(home, "/jobs");
     equal(session.get("role"), "customer");
 
-    let row = sql<{ email: string; role: string }>(`select email, role from users where email = ${`${ada}@example.com`}`).firstOrThrow();
+    let row = db.query<{ email: string; role: string }>`select email, role from users where email = ${`${ada}@example.com`}`.firstOrThrow();
     equal(row.role, "customer");
   });
 
@@ -46,7 +46,7 @@ test("signup", async () => {
 test("signin", async () => {
   test("sends company users to the queue", async () => {
     let f = fixture();
-    let email = sql<{ email: string }>(`select email from users where id = ${f.company}`).firstOrThrow().email;
+    let email = db.query<{ email: string }>`select email from users where id = ${f.company}`.firstOrThrow().email;
 
     equal(signin(email, "password1"), "/queue");
     equal(session.get("role"), "company");
@@ -54,7 +54,7 @@ test("signin", async () => {
 
   test("refuses a wrong password without saying which part was wrong", async () => {
     let f = fixture();
-    let email = sql<{ email: string }>(`select email from users where id = ${f.alice}`).firstOrThrow().email;
+    let email = db.query<{ email: string }>`select email from users where id = ${f.alice}`.firstOrThrow().email;
 
     equal(await thrown(() => signin(email, "wrong-password")), "That email and password don't match.");
     assert(!session.isLoggedIn());

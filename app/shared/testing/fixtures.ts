@@ -1,4 +1,4 @@
-import { session, sql } from "@elements/app";
+import { session, db } from "@elements/app";
 import { JobStatus } from "#app/shared/format";
 
 export interface Fixture {
@@ -15,19 +15,19 @@ function suffix(): string {
 }
 
 function user(name: string, role: "customer" | "company"): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into users (email, name, address, passwordHash, role)
          values (${`${name.toLowerCase()}-${suffix()}@test.local`}, ${name}, '1 Test Lane', crypt('password1', genSalt('bf', 4)), ${role})
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 function service(name: string, priceCents: number, durationMinutes: number): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into services (name, priceCents, durationMinutes)
          values (${`${name} ${suffix()}`}, ${priceCents}, ${durationMinutes})
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 export function fixture(): Fixture {
@@ -41,15 +41,15 @@ export function fixture(): Fixture {
 }
 
 export function makeJob(customerId: string, serviceId: string, status: JobStatus = "scheduled"): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into jobs (customerId, serviceId, scheduledAt, address, status)
          values (${customerId}, ${serviceId}, now() + interval '3 days', '1 Test Lane', ${status})
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 export function loginAs(userId: string) {
-  let u = sql<{ name: string; role: "customer" | "company" }>(`select name, role from users where id = ${userId}`).firstOrThrow();
+  let u = db.query<{ name: string; role: "customer" | "company" }>`select name, role from users where id = ${userId}`.firstOrThrow();
 
   session.login({ userId, userName: u.name, role: u.role });
 }

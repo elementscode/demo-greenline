@@ -9,7 +9,7 @@ export default async function route(req: Request, res: Response) {
 
   try {
     event = stripe().webhooks.constructEvent(
-      req.bodyBuffer!,
+      req.bytes(),
       req.headers["stripe-signature"] as string,
       webhookSecret(),
     );

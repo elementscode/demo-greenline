@@ -1,4 +1,4 @@
-import { sql, tx, ValidationError } from "@elements/app";
+import { ValidationError, db } from "@elements/app";
 import { requireCompany } from "#app/shared/services/auth";
 import { InvoiceCustomerJob } from "#app/jobs/invoice-customer";
 
@@ -10,15 +10,15 @@ import { InvoiceCustomerJob } from "#app/jobs/invoice-customer";
 export function markComplete(jobId: string) {
   requireCompany();
 
-  tx(() => {
-    let done = sql<{ id: string }>(`
+  db.tx(() => {
+    let done = db.query<{ id: string }>`
       update jobs
          set status = 'completed',
              completedAt = now()
        where id = ${jobId}
          and status = 'scheduled'
       returning id
-    `).first();
+    `.first();
 
     if (!done) {
       throw new ValidationError("This job is no longer scheduled.");
@@ -33,7 +33,7 @@ export function markComplete(jobId: string) {
 export function sendInvoice(jobId: string) {
   requireCompany();
 
-  let job = sql<{ id: string }>(`select id from jobs where id = ${jobId} and status = 'completed'`).first();
+  let job = db.query<{ id: string }>`select id from jobs where id = ${jobId} and status = 'completed'`.first();
 
   if (!job) {
     throw new ValidationError("This job isn't waiting on an invoice.");

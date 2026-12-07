@@ -1,4 +1,4 @@
-import { sql, getAppUrl } from "@elements/app";
+import { getAppUrl, db } from "@elements/app";
 import { Job } from "#app/shared/services/jobs";
 import { stripe, testCheckout } from "#app/shared/stripe";
 import { ensureWebhook } from "#app/shared/stripe-webhook";
@@ -56,7 +56,7 @@ export async function fulfillCheckout(sessionId: string): Promise<boolean> {
  * change to every open page.
  */
 export function recordPayment(sessionId: string, jobId: string, amountCents: number): boolean {
-  let flipped = sql(`
+  let flipped = db.query`
     update jobs
        set status = 'paid',
            paidAt = now(),
@@ -64,7 +64,7 @@ export function recordPayment(sessionId: string, jobId: string, amountCents: num
      where id = ${jobId}
        and status = 'invoiced'
     returning id
-  `).first();
+  `.first();
 
   return flipped !== undefined;
 }

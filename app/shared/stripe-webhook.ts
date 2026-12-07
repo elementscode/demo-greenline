@@ -1,4 +1,4 @@
-import { checkoutDb, getAppUrl, env, sql } from "@elements/app";
+import { checkoutDb, getAppUrl, env, db } from "@elements/app";
 import config from "#config";
 import { stripe } from "#app/shared/stripe";
 
@@ -26,15 +26,15 @@ export async function ensureWebhook(): Promise<void> {
     return;
   }
 
-  using db = checkoutDb();
-  db.sql(`select pg_advisory_lock(hashtext('stripe-webhook'))`);
+  using conn = checkoutDb();
+  conn.query`select pg_advisory_lock(hashtext('stripe-webhook'))`;
 
   try {
-    let saved = db.sql<{ url: string }>(`
+    let saved = conn.query<{ url: string }>`
       select url
       from stripeWebhooks
       where url = ${url}
-    `).first();
+    `.first();
 
     if (!saved) {
       // An endpoint at this url with no saved secret is left over from a
@@ -53,7 +53,7 @@ export async function ensureWebhook(): Promise<void> {
         description: DESCRIPTION,
       });
 
-      db.sql(`
+      conn.query`
         insert into stripeWebhooks (
           url,
           endpointId,
@@ -63,12 +63,12 @@ export async function ensureWebhook(): Promise<void> {
           ${endpoint.id},
           ${endpoint.secret!}
         )
-      `);
+      `;
     }
 
     ensured = url;
   } finally {
-    db.sql(`select pg_advisory_unlock(hashtext('stripe-webhook'))`);
+    conn.query`select pg_advisory_unlock(hashtext('stripe-webhook'))`;
   }
 }
 
@@ -77,9 +77,9 @@ export function webhookSecret(): string {
     return config.stripe.webhookSecret;
   }
 
-  return sql<{ secret: string }>(`
+  return db.query<{ secret: string }>`
     select secret
     from stripeWebhooks
     where url = ${webhookUrl()}
-  `).first()?.secret ?? "";
+  `.first()?.secret ?? "";
 }

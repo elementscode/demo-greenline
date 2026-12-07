@@ -1,4 +1,4 @@
-import { test, assert, equal, sql } from "@elements/app";
+import { test, assert, equal, db } from "@elements/app";
 import { payTestInvoice } from "./services";
 import { authorizeJob, jobs } from "#app/shared/services/jobs";
 import { startCheckout } from "#app/shared/services/payments";
@@ -7,7 +7,7 @@ import { fixture, makeJob, loginAs, thrown } from "#app/shared/testing/fixtures"
 
 function invoiced(customerId: string, serviceId: string, amountCents: number): string {
   let job = makeJob(customerId, serviceId, "invoiced");
-  sql(`update jobs set amountCents = ${amountCents}, invoicedAt = now() where id = ${job}`);
+  db.query`update jobs set amountCents = ${amountCents}, invoicedAt = now() where id = ${job}`;
 
   return job;
 }
@@ -23,7 +23,7 @@ if (!testCheckout()) {
 
       loginAs(f.alice);
       equal(await thrown(() => payTestInvoice(job)), "The test checkout is off.");
-      equal(sql<{ status: string }>(`select status from jobs where id = ${job}`).firstOrThrow().status, "invoiced");
+      equal(db.query<{ status: string }>`select status from jobs where id = ${job}`.firstOrThrow().status, "invoiced");
     });
   });
 } else {
@@ -38,9 +38,9 @@ if (!testCheckout()) {
 
       payTestInvoice(job);
 
-      let paid = sql<{ status: string; paidAt: Date | null; stripeSessionId: string }>(`
+      let paid = db.query<{ status: string; paidAt: Date | null; stripeSessionId: string }>`
         select status, paidAt, stripeSessionId from jobs where id = ${job}
-      `).firstOrThrow();
+      `.firstOrThrow();
 
       equal(paid.status, "paid");
       assert(paid.paidAt !== null);
@@ -66,7 +66,7 @@ if (!testCheckout()) {
       loginAs(f.alice);
       payTestInvoice(job);
       equal(await thrown(() => payTestInvoice(job)), "This invoice isn't awaiting payment.");
-      equal(sql<{ n: number }>(`select count(*)::int as n from jobs where id = ${job} and status = 'paid'`).firstOrThrow().n, 1);
+      equal(db.query<{ n: number }>`select count(*)::int as n from jobs where id = ${job} and status = 'paid'`.firstOrThrow().n, 1);
     });
 
     test("another customer can't pay someone else's invoice", async () => {
@@ -75,7 +75,7 @@ if (!testCheckout()) {
 
       loginAs(f.bob);
       equal(await thrown(() => payTestInvoice(job)), "Job not found.");
-      equal(sql<{ status: string }>(`select status from jobs where id = ${job}`).firstOrThrow().status, "invoiced");
+      equal(db.query<{ status: string }>`select status from jobs where id = ${job}`.firstOrThrow().status, "invoiced");
     });
 
     test("a job that isn't invoiced yet can't be paid", async () => {

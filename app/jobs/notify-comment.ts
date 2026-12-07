@@ -1,4 +1,4 @@
-import { Job, email, sql } from "@elements/app";
+import { Job, email, db } from "@elements/app";
 import { findJob } from "#app/shared/services/jobs";
 import { day } from "#app/shared/format";
 import NewCommentEmail from "#app/emails/new-comment";
@@ -19,9 +19,9 @@ export class NotifyCommentJob extends Job<NotifyCommentJobFields> {
   static maxAttempts = 5;
 
   run() {
-    let comment = sql<CommentRow>(`
+    let comment = db.query<CommentRow>`
       select jobId, authorName, authorRole, body from comments where id = ${this.fields.commentId}
-    `).first();
+    `.first();
 
     if (!comment) {
       return;
@@ -34,7 +34,7 @@ export class NotifyCommentJob extends Job<NotifyCommentJobFields> {
     }
 
     let recipients = comment.authorRole === "customer"
-      ? sql<{ email: string; name: string }>(`select email, name from users where role = 'company'`).all()
+      ? db.query<{ email: string; name: string }>`select email, name from users where role = 'company'`.all()
       : [{ email: job.customerEmail, name: job.customerName }];
 
     for (let recipient of recipients) {

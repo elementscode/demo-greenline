@@ -1,4 +1,4 @@
-import { sql, ValidationError } from "@elements/app";
+import { ValidationError, db } from "@elements/app";
 import config from "#config";
 import { requireCustomer } from "#app/shared/services/auth";
 import { startTimes } from "#app/shared/format";
@@ -21,9 +21,9 @@ export interface BookingForm {
 export type BookingErrors = Partial<Record<keyof BookingForm, string[]>>;
 
 export function listServices(): Service[] {
-  return sql<Service>(`
+  return db.query<Service>`
     select id, name, blurb, priceCents, durationMinutes from services order by priceCents
-  `).all();
+  `.all();
 }
 
 /** 0 is Sunday. The date is a calendar day, so read it without a zone. */
@@ -37,7 +37,7 @@ export function bookJob(form: BookingForm): string {
   let errors: BookingErrors = {};
 
   let service = /^[0-9a-f-]{36}$/i.test(form.serviceId)
-    ? sql<Service>(`select id, name, blurb, priceCents, durationMinutes from services where id = ${form.serviceId}`).first()
+    ? db.query<Service>`select id, name, blurb, priceCents, durationMinutes from services where id = ${form.serviceId}`.first()
     : undefined;
 
   if (!service) {
@@ -64,7 +64,7 @@ export function bookJob(form: BookingForm): string {
     throw new ValidationError<BookingForm>(errors);
   }
 
-  let job = sql<{ id: string; future: boolean }>(`
+  let job = db.query<{ id: string; future: boolean }>`
     with slot as (
       select (${form.date}::date + ${form.time}::time) at time zone ${config.public.timeZone} as at
     )
@@ -74,7 +74,7 @@ export function bookJob(form: BookingForm): string {
      where u.id = ${customerId}
        and slot.at > now()
     returning id
-  `).first();
+  `.first();
 
   if (!job) {
     throw new ValidationError<BookingForm>({ date: ["That time has already passed. Pick a later one."] });

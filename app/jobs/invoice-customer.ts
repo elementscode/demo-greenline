@@ -1,4 +1,4 @@
-import { Job, email, sql } from "@elements/app";
+import { Job, email, db } from "@elements/app";
 import { findJob } from "#app/shared/services/jobs";
 import { money, when } from "#app/shared/format";
 import InvoiceReadyEmail from "#app/emails/invoice-ready";
@@ -18,14 +18,14 @@ export class InvoiceCustomerJob extends Job<InvoiceCustomerJobFields> {
   run() {
     let { jobId } = this.fields;
 
-    sql(`
+    db.query`
       update jobs
          set status = 'invoiced',
              amountCents = (select priceCents from services where id = jobs.serviceId),
              invoicedAt = now()
        where id = ${jobId}
          and status = 'completed'
-    `);
+    `;
 
     let job = findJob(jobId);
 

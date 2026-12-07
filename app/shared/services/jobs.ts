@@ -1,4 +1,4 @@
-import { LiveTable, ForbiddenError, NotFoundError, session, sql } from "@elements/app";
+import { LiveTable, ForbiddenError, NotFoundError, session, db, sql } from "@elements/app";
 import { JobStatus } from "#app/shared/format";
 
 export interface Job {
@@ -32,14 +32,14 @@ function readOnly(): never {
 export let jobs: LiveTable<Job> = new LiveTable<Job>({
   select: (partition: Partial<Job>) => {
     if (partition.id) {
-      return sql<Job>(`select * from jobRows where id = ${partition.id}`);
+      return sql`select * from jobRows where id = ${partition.id}`;
     }
 
     if (partition.customerId) {
-      return sql<Job>(`select * from jobRows where customerId = ${partition.customerId}`);
+      return sql`select * from jobRows where customerId = ${partition.customerId}`;
     }
 
-    return sql<Job>(`select * from jobRows`);
+    return sql`select * from jobRows`;
   },
 
   insert: readOnly,
@@ -52,7 +52,7 @@ export function findJob(jobId: string): Job | undefined {
     return undefined;
   }
 
-  return sql<Job>(`select * from jobRows where id = ${jobId}`).first();
+  return db.query<Job>`select * from jobRows where id = ${jobId}`.first();
 }
 
 /** The job, if the signed-in user may see it: any company user, or its customer. */

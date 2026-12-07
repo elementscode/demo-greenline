@@ -1,4 +1,4 @@
-import { test, assert, equal, sql } from "@elements/app";
+import { test, assert, equal, db } from "@elements/app";
 import { bookJob } from "./services";
 import { startTimes } from "#app/shared/format";
 import { fixture, loginAs, futureWeekday, futureSaturday, thrown } from "#app/shared/testing/fixtures";
@@ -26,9 +26,9 @@ test("book", async () => {
     loginAs(f.alice);
 
     let id = bookJob({ serviceId: f.mowing, date: futureWeekday(), time: "10:30", description: "  back yard  " });
-    let job = sql<{ status: string; description: string; address: string; customerId: string }>(`
+    let job = db.query<{ status: string; description: string; address: string; customerId: string }>`
       select status, description, address, customerId from jobs where id = ${id}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(job.status, "scheduled");
     equal(job.description, "back yard");
