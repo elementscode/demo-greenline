@@ -1,12 +1,10 @@
 ![Job scheduling, invoices and card payments, built by Claude Code on Elements: a completed leaf cleanup job awaiting payment, with its details, a live comment thread and a progress timeline.](https://elements.dev/demos/01a0d596-ae17-7da9-adaa-b3bbfdf1185d/poster?v=66e44c607751)
 
-# Job scheduling, invoices and card payments, built by Claude Code on Elements
+# Build your own job scheduling and invoicing app
 
-> Greenline is a full-stack app built with Claude Code on Elements.
+This repo is a finished job scheduling and invoicing app, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Customer booking, a crew job queue, comment threads that update live, invoices by email, and card payments.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0d596-ae17-7da9-adaa-b3bbfdf1185d) has the prompt that built this app.
+Customer booking, a crew job queue, comment threads that update live, invoices by email, and card payments. The [demo page](https://elements.dev/demos/01a0d596-ae17-7da9-adaa-b3bbfdf1185d) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
