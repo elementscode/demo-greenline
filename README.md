@@ -12,7 +12,11 @@ Use this demo as inspiration, or as the starting point for your own app. Your ag
 
 ## Run it on your machine
 
-**1. Install Elements.** In VS Code, open a terminal (Terminal › New Terminal), paste the command for your system and press Enter.
+Use VS Code or a terminal. Both end with your own copy of this app running.
+
+### VS Code
+
+**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
 
 macOS and Linux:
 
@@ -26,21 +30,45 @@ Windows:
 irm https://elements.dev/install.ps1 | iex
 ```
 
-**2. Create your copy of this app.** Open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app` and choose **Elements: New App**. Paste this as the app name and press Enter:
+**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
 
 ```text
 greenline -scaffold=elementscode/demo-greenline
 ```
 
-Your copy opens in VS Code with a terminal and Claude Code.
+Your copy of this app opens in VS Code with a terminal and Claude Code on the left.
 
-**3. Start the app.** In the terminal:
+**3. Start your app.** Paste this into that VS Code terminal and press Enter:
 
 ```bash
 elements start
 ```
 
-The app opens in VS Code's browser.
+Your app opens in VS Code's browser, next to the terminal and Claude Code.
+
+### Terminal
+
+Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+
+macOS and Linux:
+
+```bash
+curl -fsSL "https://elements.dev/install?create=greenline&scaffold=demo-greenline" | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm "https://elements.dev/install.ps1?create=greenline&scaffold=demo-greenline" | iex
+```
+
+If Elements is already installed:
+
+```bash
+elements create greenline -scaffold=elementscode/demo-greenline
+cd greenline
+elements start
+```
 
 The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
 
