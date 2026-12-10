@@ -8,7 +8,41 @@ Customer booking, a crew job queue, comment threads that update live, invoices b
 
 Greenline uses the `default` theme from @elements/ui.
 
-[Run this app on your machine](https://elements.dev/demos/01a0d596-ae17-7da9-adaa-b3bbfdf1185d). Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want.
+Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0d596-ae17-7da9-adaa-b3bbfdf1185d) has the prompt that built this app.
+
+## Run it on your machine
+
+**1. Install Elements.** In VS Code, open a terminal (Terminal › New Terminal), paste the command for your system and press Enter.
+
+macOS and Linux:
+
+```bash
+curl -fsSL https://elements.dev/install | sh
+```
+
+Windows:
+
+```powershell
+irm https://elements.dev/install.ps1 | iex
+```
+
+**2. Create your copy of this app.** Open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app` and choose **Elements: New App**. Paste this as the app name and press Enter:
+
+```text
+greenline -scaffold=elementscode/demo-greenline
+```
+
+Your copy opens in VS Code with a terminal and Claude Code.
+
+**3. Start the app.** In the terminal:
+
+```bash
+elements start
+```
+
+The app opens in VS Code's browser.
+
+The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
 
 ## Payments
 
