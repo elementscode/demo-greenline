@@ -12,7 +12,31 @@ Use this demo as inspiration, or as the starting point for your own app. Your ag
 
 ## Run it on your machine
 
-Use VS Code or a terminal. Both end with your own copy of this app running.
+Use a terminal or VS Code. Both end with your own copy of this app running.
+
+### Terminal
+
+Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+
+macOS and Linux:
+
+```bash
+curl -fsSL "https://elements.dev/install?create=greenline&scaffold=demo-greenline" | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm "https://elements.dev/install.ps1?create=greenline&scaffold=demo-greenline" | iex
+```
+
+If Elements is already installed:
+
+```bash
+elements create greenline -scaffold=elementscode/demo-greenline
+cd greenline
+elements start
+```
 
 ### VS Code
 
@@ -45,30 +69,6 @@ elements start
 ```
 
 Your app opens in VS Code's browser.
-
-### Terminal
-
-Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
-
-macOS and Linux:
-
-```bash
-curl -fsSL "https://elements.dev/install?create=greenline&scaffold=demo-greenline" | sh
-```
-
-Windows, in PowerShell:
-
-```powershell
-irm "https://elements.dev/install.ps1?create=greenline&scaffold=demo-greenline" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create greenline -scaffold=elementscode/demo-greenline
-cd greenline
-elements start
-```
 
 The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
 
