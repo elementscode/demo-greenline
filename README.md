@@ -44,7 +44,7 @@ Your copy of this app opens in VS Code with a terminal and Claude Code on the le
 elements start
 ```
 
-Your app opens in VS Code's browser, next to the terminal and Claude Code.
+Your app opens in VS Code's browser.
 
 ### Terminal
 
